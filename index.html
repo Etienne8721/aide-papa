@@ -1,0 +1,961 @@
+<title>Aide Papa à baisser sa charge mentale !</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&family=Rye&display=swap">
+<style>
+/* Layout : un seul écran. Le décor de la pièce à gauche, tirelire + moral de papa + Recommencer à droite (dessous sur téléphone). */
+:root {
+  --bg: #1f3b5c;
+  --bg-2: #284b73;
+  --card: #fffdf7;
+  --ink: #2b2340;
+  --muted: #6b6480;
+  --gold: #f6b93b;
+  --gold-dark: #c98a12;
+  --happy: #3bb273;
+  --tired: #e5533d;
+  --accent: #ff7a59;
+  --accent-dark: #e05a3a;
+  --display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: radial-gradient(120% 90% at 50% 0%, var(--bg-2), var(--bg));
+  color: var(--ink); font-family: var(--body); font-size: 15px; overflow: hidden;
+}
+.app {
+  height: 100%; display: flex; flex-direction: column; gap: 10px;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(19px, 2.4vw, 28px); line-height: 1.05; color: #fff; text-wrap: balance; }
+h1 span { color: var(--gold); }
+.chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
+.chip small { font-weight: 600; opacity: .8; text-transform: uppercase; letter-spacing: .8px; font-size: 11px; }
+.timer { min-width: 150px; }
+.timer .num { font-family: var(--display); font-size: 20px; width: 2ch; text-align: right; }
+.timer .bar { flex: 1; height: 8px; border-radius: 8px; background: rgba(255,255,255,.2); overflow: hidden; min-width: 70px; }
+.timer .bar i { display: block; height: 100%; width: 100%; background: var(--gold); border-radius: 8px; transform-origin: left; }
+.timer.hurry .bar i { background: var(--tired); }
+.timer.hurry .num { color: #ffb4a6; animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { to { transform: scale(1.2); } }
+.sound { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 999px; padding: 7px 12px; font: 800 13px var(--body); cursor: pointer; }
+.sound:focus-visible, .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 12px; }
+.room-wrap { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.room-box { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 0 rgba(0,0,0,.2); background: #f4ecdf; }
+.room-box svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.room-box svg.dragging, .room-box svg.dragging * { cursor: none !important; }
+.panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.card { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
+.card h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 700; font-size: 17px; line-height: 1.1; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 800; }
+
+.bank { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pig-wrap { position: relative; width: 140px; height: 97px; margin-top: 16px; }
+.pig-wrap svg { width: 100%; height: 100%; overflow: visible; }
+.pig-wrap.bump svg { animation: bump .35s ease; }
+.pig-wrap.shake svg { animation: shake .4s ease; }
+@keyframes bump { 40% { transform: scale(1.08, .94) translateY(3px); } }
+@keyframes shake { 20% { transform: rotate(-7deg); } 50% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } }
+.coin { position: absolute; left: 50%; top: 0; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe39a, var(--gold) 55%, var(--gold-dark)); border: 2px solid var(--gold-dark); box-sizing: border-box; display: grid; place-items: center; font: 800 12px var(--display); color: #8a5a00; pointer-events: none; }
+.coins-count { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.coins-count.up { animation: pop .3s ease; color: var(--happy); }
+.coins-count.down { animation: pop .3s ease; color: var(--tired); }
+@keyframes pop { 50% { transform: scale(1.3); } }
+.delta { position: absolute; font: 800 18px var(--display); pointer-events: none; }
+
+.mood { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.mood-body { flex: 1; display: flex; gap: 12px; align-items: stretch; min-height: 110px; margin-top: 6px; }
+.gauge { position: relative; width: 34px; border-radius: 18px; background: repeating-linear-gradient(0deg, #ece6f3 0 10px, #e2daee 10px 20px); border: 3px solid var(--ink); overflow: hidden; }
+.gauge i { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; transition: height .5s cubic-bezier(.3,1.4,.5,1), background-color .5s; background: #f2b53a; border-top: 3px solid rgba(255,255,255,.6); }
+.gauge-scale { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--muted); }
+.gauge-scale .top { color: var(--happy); }
+.gauge-scale .bot { color: var(--tired); }
+.face-box { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 4px; text-align: center; }
+.face-box svg { width: 74px; height: 74px; }
+.load { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.load b { font-weight: 800; }
+.side-restart { width: 100%; }
+
+.banner { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); background: var(--ink); color: #fff; font: 800 clamp(13px, 1.8vw, 20px) var(--display); padding: 6px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.25); pointer-events: none; }
+.countdown { position: absolute; inset: 0; display: grid; place-items: center; font: 800 clamp(56px, 12vw, 150px) var(--display); color: #fff; -webkit-text-stroke: 4px var(--ink); text-shadow: 0 8px 0 rgba(0,0,0,.25); pointer-events: none; }
+.countdown span { animation: zoom .8s ease-out both; }
+@keyframes zoom { from { transform: scale(2.2); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); } }
+
+.overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(15, 25, 45, .62); padding: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; overflow: auto; }
+.dialog { background: var(--card); border-radius: 24px; max-width: 540px; width: 100%; padding: 22px 24px; box-sizing: border-box; box-shadow: 0 10px 0 rgba(0,0,0,.25); animation: rise .35s cubic-bezier(.3,1.4,.5,1); }
+@keyframes rise { from { transform: translateY(30px) scale(.95); opacity: 0; } }
+.dialog h2 { margin: 0 0 8px; font: 800 clamp(24px, 4vw, 34px)/1.05 var(--display); text-wrap: balance; }
+.dialog p { margin: 0 0 10px; line-height: 1.5; }
+.rules { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 9px; }
+.rules li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; line-height: 1.4; }
+.rules svg { width: 32px; height: 32px; }
+.tally { display: grid; gap: 8px; margin: 12px 0; }
+.tally div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: #f3eef9; font-weight: 600; }
+.tally b { font: 800 19px var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tally .plus b { color: var(--happy); }
+.tally .minus b { color: var(--tired); }
+.tip { background: #e6f6ee; border-radius: 14px; padding: 10px 14px; font-weight: 600; line-height: 1.45; }
+.tip .label { color: #2c8a59; display: block; margin-bottom: 2px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { border: 0; cursor: pointer; background: var(--accent); color: #fff; font: 800 18px var(--display); padding: 10px 22px; border-radius: 14px; box-shadow: 0 5px 0 var(--accent-dark); transition: transform .1s, box-shadow .1s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
+.btn.ghost { background: #ece6f3; color: var(--ink); box-shadow: 0 5px 0 #cfc5dd; }
+.best { font-size: 13px; color: var(--muted); font-weight: 700; margin: 0; }
+
+/* Écran titre : panneau en bois */
+.intro { background: radial-gradient(90% 70% at 50% 35%, #3b6aa0, #16304f 75%); place-items: start center; }
+.intro-inner { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 620px; padding-block: 2vh; }
+.sign-zoom { width: min(78vw, 470px, 52vh); animation: signZoom 1.15s cubic-bezier(.22,.9,.3,1) both; }
+.sign-zoom svg { width: 100%; height: auto; display: block; overflow: visible; transform-origin: 50% 95%; animation: signShake .6s 1.15s ease-out both; }
+@keyframes signZoom { from { transform: scale(.02) translateY(-60%); opacity: 0; filter: blur(6px); } 55% { opacity: 1; filter: blur(0); } 82% { transform: scale(1.1) translateY(0); } to { transform: scale(1); } }
+@keyframes signShake { 0% { transform: rotate(0) translateY(0); } 15% { transform: rotate(-5deg) translateY(6px); } 35% { transform: rotate(4deg); } 55% { transform: rotate(-2.5deg); } 75% { transform: rotate(1.2deg); } 100% { transform: rotate(0); } }
+.subtitle { margin: 0; text-align: center; color: #fff; font: 800 clamp(22px, 4.2vw, 38px)/1.05 var(--display); text-wrap: balance; text-shadow: 0 4px 0 rgba(0,0,0,.3); animation: fadeUp .6s 1.85s cubic-bezier(.3,1.4,.5,1) both; }
+.subtitle span { color: var(--gold); }
+.intro .dialog { animation: fadeUp .5s 2.5s ease-out both; padding: 16px 20px; margin-top: 10px; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } }
+
+.item { cursor: grab; outline: none; }
+.item:hover, .item:focus-visible { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff); }
+.item.placed { cursor: default; filter: none; pointer-events: none; }
+.item.held { pointer-events: none; filter: drop-shadow(0 10px 4px rgba(0,0,0,.25)); }
+.ghost { transition: opacity .4s; }
+.ghost.filled { opacity: 0; }
+.ghost.hot > * { fill: rgba(59,178,115,.45) !important; stroke: #1f7a4a !important; }
+.papa { opacity: 0; transition: opacity .4s; pointer-events: none; }
+.papa.show { opacity: 1; }
+.papa .bob.walking { animation: bob .32s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-6px); } }
+.kid .kid-body { animation: kidWiggle .5s ease-in-out infinite alternate; }
+@keyframes kidWiggle { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+@media (max-width: 760px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100%; }
+  .stage { flex: none; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .room-wrap { aspect-ratio: 1376 / 768; }
+  .panel { display: grid; grid-template-columns: 1fr 1fr; }
+  .panel .card { min-width: 0; padding: 10px; }
+  .side-restart { grid-column: 1 / -1; }
+  .pig-wrap { width: 104px; height: 72px; }
+  .face-box svg { width: 54px; height: 54px; }
+  .timer { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Aide Papa à baisser sa <span>charge mentale</span> !</h1>
+    <div class="chips">
+      <div class="chip"><small>Pièce</small> <span id="roomName">Salon</span></div>
+      <div class="chip"><small>Session</small> <span id="sessionNum">1</span></div>
+      <div class="chip"><small>Rangés</small> <span id="tidyNum">0 / 0</span></div>
+      <div class="chip timer" id="timer" aria-label="Temps restant">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 8.5V13l3 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M9.5 2.5h5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="num" id="timeNum">20</span>
+        <span class="bar"><i id="timeBar"></i></span>
+      </div>
+      <button class="sound" id="soundBtn" type="button" aria-pressed="true">Son : oui</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="room-wrap" id="roomWrap">
+      <div class="room-box" id="roomBox">
+        <svg id="room" viewBox="0 0 1376 768" preserveAspectRatio="xMidYMid meet" role="img" aria-label="La pièce à ranger">
+          <image id="roomImg" href="decors/salon.jpg" x="0" y="0" width="1376" height="768" preserveAspectRatio="xMidYMid slice"/>
+          <g id="ghostLayer"></g>
+          <g id="itemLayer"></g>
+          <g id="papaLayer"></g>
+          <g id="dragLayer"></g>
+          <g id="fxLayer" pointer-events="none"></g>
+        </svg>
+        <div class="banner" id="banner" hidden></div>
+        <div class="countdown" id="countdown" hidden></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section class="card bank" aria-label="Ta tirelire">
+        <span class="label">Ta tirelire</span>
+        <div class="pig-wrap" id="pigWrap">
+          <svg viewBox="0 0 150 104" aria-hidden="true">
+            <ellipse cx="75" cy="99" rx="50" ry="5" fill="rgba(0,0,0,.12)"/>
+            <rect x="38" y="76" width="15" height="22" rx="6" fill="#ec8aa3" stroke="#2b2340" stroke-width="2.5"/>
+            <rect x="94" y="76" width="15" height="22" rx="6" fill="#ec8aa3" stroke="#2b2340" stroke-width="2.5"/>
+            <path d="M122,52 C136,48 134,36 128,40" fill="none" stroke="#2b2340" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="72" cy="55" rx="52" ry="36" fill="#f7a8bb" stroke="#2b2340" stroke-width="2.5"/>
+            <path d="M40,26 L46,6 L60,22 Z" fill="#ec8aa3" stroke="#2b2340" stroke-width="2.5" stroke-linejoin="round"/>
+            <ellipse cx="22" cy="58" rx="11" ry="13" fill="#ec8aa3" stroke="#2b2340" stroke-width="2.5"/>
+            <circle cx="19" cy="54" r="2.4" fill="#2b2340"/><circle cx="19" cy="63" r="2.4" fill="#2b2340"/>
+            <circle cx="42" cy="44" r="4" fill="#2b2340"/><circle cx="43.5" cy="42.5" r="1.3" fill="#fff"/>
+            <ellipse cx="44" cy="60" rx="7" ry="4" fill="#f58aa5" opacity=".7"/>
+            <rect x="62" y="19" width="30" height="6" rx="3" fill="#2b2340"/>
+          </svg>
+        </div>
+        <div class="coins-count" id="coinsNum">5</div>
+        <span class="label">pièces</span>
+      </section>
+
+      <section class="card mood" aria-label="Le moral de papa">
+        <h2>Le moral de papa</h2>
+        <div class="mood-body">
+          <div class="gauge" aria-hidden="true"><i id="moodFill"></i></div>
+          <div class="gauge-scale" aria-hidden="true"><span class="top">Heureux</span><span class="bot">Épuisé</span></div>
+          <div class="face-box">
+            <svg viewBox="-34 -34 68 68" aria-hidden="true">
+              <circle r="28" fill="#f2c6a0" stroke="#2b2340" stroke-width="2.5"/>
+              <path d="M-27,-6 C-30,-34 30,-34 27,-6 C20,-18 -6,-24 -27,-6 Z" fill="#5a3d2b"/>
+              <circle cx="-9" cy="0" r="3" fill="#2b2340"/><circle cx="9" cy="0" r="3" fill="#2b2340"/>
+              <path id="hudBrows" d="M-15,-9 L-4,-8 M4,-8 L15,-9" stroke="#2b2340" stroke-width="2.8" stroke-linecap="round"/>
+              <path id="hudBags" d="M-13,6 Q-9,9 -5,6 M5,6 Q9,9 13,6" fill="none" stroke="#b98a6a" stroke-width="1.8" stroke-linecap="round"/>
+              <path id="hudMouth" d="M-10,14 Q0,16 10,14" fill="none" stroke="#2b2340" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="load">Charge mentale :<br><b id="loadTxt">moyenne</b></div>
+          </div>
+        </div>
+      </section>
+      <button class="btn ghost side-restart" id="sideRestart" type="button">Recommencer</button>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay intro" id="introOv">
+  <div class="intro-inner">
+    <div class="sign-zoom">
+      <svg viewBox="0 0 600 540" role="img" aria-label="Panneau en bois : Mental Load">
+        <polygon points="281,344 309,342 322,532 293,534" fill="#8f5c40" stroke="#2b1d14" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="26,80 566,22 584,338 42,378" fill="#a0694b" stroke="#2b1d14" stroke-width="6" stroke-linejoin="round"/>
+        <g stroke="#6e4430" stroke-width="3" fill="none"><path d="M31,160 L571,104"/><path d="M35,240 L576,186"/><path d="M39,314 L580,262"/></g>
+        <g stroke="#b98060" stroke-width="2" fill="none" opacity=".8">
+          <path d="M70,120 C140,112 190,116 250,104"/><path d="M330,90 C380,84 430,86 500,74"/>
+          <path d="M90,200 C150,196 220,186 300,182"/><path d="M360,170 C420,164 470,166 540,154"/>
+          <path d="M80,280 C160,272 210,270 270,262"/><path d="M330,256 C400,248 470,246 545,236"/>
+          <path d="M120,350 C200,344 280,340 360,332"/>
+        </g>
+        <g fill="#5a3b28"><circle cx="52" cy="98" r="5"/><circle cx="545" cy="44" r="5"/><circle cx="562" cy="316" r="5"/><circle cx="64" cy="356" r="5"/></g>
+        <g transform="rotate(-5.6 300 200)" font-family="Rye, Rockwell, Georgia, serif" fill="#141010" text-anchor="middle">
+          <text x="300" y="188" font-size="118" textLength="470" lengthAdjust="spacingAndGlyphs">MENTAL</text>
+          <text x="306" y="320" font-size="132" textLength="380" lengthAdjust="spacingAndGlyphs">LOAD</text>
+        </g>
+      </svg>
+    </div>
+    <p class="subtitle">Aide papa à baisser sa <span>charge mentale</span></p>
+    <div class="dialog" role="dialog" aria-label="Comment jouer">
+      <ul class="rules">
+        <li>
+          <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#ece6f3"/><path d="M12,10 L12,24 L15.5,20.5 L18,26 L20.5,25 L18,19.5 L23,19.5 Z" fill="#2b2340"/></svg>
+          <span>Tu as <b>20 secondes</b>. <b>Attrape</b> un objet qui traîne (clique et garde enfoncé), <b>emmène-le sur son ombre</b> en pointillés, puis <b>relâche</b>.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#fde3dd"/><path d="M11,13 L23,25 M23,13 L11,25" stroke="#e5533d" stroke-width="3" stroke-linecap="round"/></svg>
+          <span>Si ce n'est pas sa place, l'objet <b>retourne là où il était</b>.</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#ece6f3"/><circle cx="17" cy="17" r="8" fill="#f6b93b" stroke="#c98a12" stroke-width="2"/></svg>
+          <span>Chaque objet rangé = <b>1 pièce</b> dans ta tirelire et le moral de papa remonte. Quand le temps est fini, papa range le reste : <b>une pièce sort</b> par objet.</span>
+        </li>
+      </ul>
+      <p class="best" id="bestTxt">Tu commences avec 5 pièces d'argent de poche. La pièce change à chaque partie : salon, chambre, cuisine, salle de bain.</p>
+      <div class="actions"><button class="btn" id="startBtn" type="button">C'est parti !</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv" hidden>
+  <div class="dialog" role="dialog" aria-labelledby="endTitle">
+    <h2 id="endTitle">Fin de la session</h2>
+    <div class="tally" id="tally"></div>
+    <div class="tip"><span class="label">Le savais-tu ?</span><span id="tipTxt"></span></div>
+    <div class="actions">
+      <button class="btn" id="nextBtn" type="button">Session suivante</button>
+      <button class="btn ghost" id="restartBtn" type="button">Recommencer à zéro</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const INK = '#3a2e2a';
+  const SESSION_TIME = 20;
+  const PAPA_K = 1.25;
+  const KID_S = .82;
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = REDUCED ? 0.35 : 1;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const $ = s => document.querySelector(s);
+  const sleep = ms => new Promise(r => setTimeout(r, ms * SPEED));
+  const tf = (x, y, r, s) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
+  /* Perspective des décors : plus c'est bas dans l'image, plus c'est proche et gros */
+  const depthS = y => Math.max(.5, Math.min(1.2, .6 + (y - 450) * .0019));
+
+  /* ---------- Formes des objets (repère local : bas-centre en 0,0) ---------- */
+  const R = (x, y, w, h, rx, c, d) => ({ tag: 'rect', a: `x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"`, c, d });
+  const C = (cx, cy, r, c, d) => ({ tag: 'circle', a: `cx="${cx}" cy="${cy}" r="${r}"`, c, d });
+  const E = (cx, cy, rx, ry, c, d) => ({ tag: 'ellipse', a: `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`, c, d });
+  const P = (dd, c, d) => ({ tag: 'path', a: `d="${dd}"`, c, d });
+  const L = (dd, c, w, d) => ({ tag: 'path', a: `d="${dd}"`, c, w, stroke: true, d });
+  const TEE = 'M-14,-40 L-26,-34 L-34,-22 L-24,-17 L-20,-23 L-20,0 L20,0 L20,-23 L24,-17 L34,-22 L26,-34 L14,-40 C8,-34 -8,-34 -14,-40 Z';
+
+  const OBJ = {
+    livre: { label: 'le livre', shapes: [R(-30, -18, 60, 18, 3, '#d9604f'), R(-24, -13, 51, 7, 1, '#fbf3e0', 1), R(-30, -18, 7, 18, 2, '#b04a3c', 1)] },
+    bd: { label: 'la BD', shapes: [R(-32, -13, 64, 13, 2, '#4a7fc4'), R(-24, -10, 22, 7, 2, '#f2cc55', 1), C(14, -6.5, 3.5, '#fff', 1)] },
+    jeu: { label: 'le jeu de société', shapes: [R(-30, -30, 60, 17, 3, '#7cc59c'), R(-30, -14, 60, 14, 3, '#4fa877'), C(0, -21.5, 5, '#f2cc55', 1), C(-18, -21.5, 3, '#e9805f', 1), C(18, -21.5, 3, '#5aa9d6', 1)] },
+    trousse: { label: 'la trousse', shapes: [R(-28, -24, 56, 24, 11, '#8f74c9'), L('M-22,-16 L22,-16', '#f2cc55', 2.5, 1), C(22, -16, 3.5, '#f2cc55', 1)] },
+    tablette: { label: 'la tablette', shapes: [R(-24, -38, 48, 38, 6, '#33333d'), R(-19, -33, 38, 27, 2, '#7cc3ee', 1), P('M-19,-33 L-4,-33 L-19,-16 Z', '#a8dcff', 1)] },
+    manette: { label: 'la manette', shapes: [
+      P('M-30,-8 C-34,-26 -22,-30 -14,-26 L14,-26 C22,-30 34,-26 30,-8 C28,0 18,2 12,-6 L-12,-6 C-18,2 -28,0 -30,-8 Z', '#45414f'),
+      R(-21, -19.25, 10, 3.5, 1, '#cfd3e0', 1), R(-17.75, -22.5, 3.5, 10, 1, '#cfd3e0', 1), C(15, -20, 3, '#e0739a', 1), C(21, -14.5, 3, '#5aa9d6', 1)] },
+    casque: { label: 'le casque', shapes: [L('M-22,-12 C-22,-48 22,-48 22,-12', '#4a4a5a', 6), R(-31, -25, 14, 25, 6, '#e0739a'), R(17, -25, 14, 25, 6, '#e0739a')] },
+    telecommande: { label: 'la télécommande', shapes: [R(-30, -10, 60, 10, 4, '#33333d'), C(-20, -5, 2.6, '#e05a5a', 1), C(-8, -5, 2, '#9aa0b5', 1), C(0, -5, 2, '#9aa0b5', 1), C(8, -5, 2, '#9aa0b5', 1), C(18, -5, 2.6, '#5aa9d6', 1)] },
+    baskets: { label: 'la basket', shapes: [
+      P('M-30,0 L-30,-14 C-30,-22 -22,-25 -14,-22 L-2,-30 C6,-35 13,-31 16,-24 C24,-18 32,-15 32,-7 L32,0 Z', '#f7f7fb'),
+      P('M16,-24 C24,-18 32,-15 32,-7 L22,-7 C22,-14 19,-20 16,-24 Z', '#5aa9d6', 1), R(-31, -6, 64, 6, 3, '#e9805f', 1)] },
+    casquette: { label: 'la casquette', shapes: [P('M-24,0 C-24,-30 20,-30 20,0 Z', '#d9604f'), P('M14,-4 L40,-2 C42,2 36,4 14,2 Z', '#b04a3c'), C(-2, -23, 3, '#fff', 1)] },
+    sac: { label: 'le sac à dos', shapes: [L('M-9,-46 C-9,-60 9,-60 9,-46', '#b9701f', 4), R(-22, -46, 44, 46, 12, '#e9a23b'), R(-15, -24, 30, 18, 6, '#d58630', 1)] },
+    ballon: { label: 'le ballon', shapes: [C(0, -22, 22, '#e05a4c'), P('M0,-44 C-11,-34 -11,-10 0,0 C11,-10 11,-34 0,-44 Z', '#f2cc55', 1), P('M-22,-22 C-12,-27 12,-27 22,-22 C12,-17 -12,-17 -22,-22 Z', '#fff', 1)] },
+    voiture: { label: 'la petite voiture', shapes: [
+      P('M-30,-10 L-30,-20 L-16,-22 L-8,-34 L12,-34 L22,-22 L30,-19 L30,-10 Z', '#3f82d6'),
+      P('M-5,-31 L-12,-22 L-1,-22 L-1,-31 Z', '#bfe6ff', 1), P('M3,-31 L3,-22 L17,-22 L10,-31 Z', '#bfe6ff', 1),
+      C(-17, -9, 8, '#3a3a44'), C(17, -9, 8, '#3a3a44'), C(-17, -9, 3, '#cfd3e0', 1), C(17, -9, 3, '#cfd3e0', 1)] },
+    ours: { label: "l'ours en peluche", shapes: [
+      C(-11, -50, 6, '#b07a4a'), C(11, -50, 6, '#b07a4a'), E(0, -16, 18, 16, '#b07a4a'), C(0, -40, 14, '#b07a4a'),
+      E(0, -14, 9, 8, '#e3c3a0', 1), E(0, -35, 6, 4.5, '#e3c3a0', 1), C(0, -36.5, 2, INK, 1), C(-5, -43, 1.8, INK, 1), C(5, -43, 1.8, INK, 1)] },
+    robot: { label: 'le robot', shapes: [
+      L('M0,-54 L0,-62', INK, 2.5), R(-14, -10, 10, 10, 2, '#6b7088'), R(4, -10, 10, 10, 2, '#6b7088'),
+      R(-18, -36, 36, 27, 5, '#9aa0b5'), R(-13, -54, 26, 19, 5, '#b8bdd0'), C(0, -63, 3.5, '#e05a5a', 1),
+      C(-6, -45, 3, '#5aa9d6', 1), C(6, -45, 3, '#5aa9d6', 1), R(-9, -29, 18, 10, 2, '#f2cc55', 1)] },
+    dino: { label: 'le dinosaure', shapes: [
+      P('M-20,-20 L-40,-8 L-18,-11 Z', '#4fa877'), R(-15, -12, 9, 12, 3, '#3a8a5e'), R(7, -12, 9, 12, 3, '#3a8a5e'),
+      E(0, -19, 22, 13, '#4fa877'), P('M12,-26 L20,-46 C22,-53 34,-53 35,-46 L28,-41 L22,-20 Z', '#4fa877'),
+      P('M-12,-31 L-8,-38 L-4,-32 L0,-39 L4,-32 L8,-37 L10,-30 Z', '#e9805f', 1), C(29, -47, 1.8, INK, 1)] },
+    chaussette: { label: 'la chaussette', shapes: [P('M-8,-44 L8,-44 L8,-14 C8,-4 2,0 -6,0 L-22,0 C-30,0 -30,-12 -22,-12 L-8,-12 Z', '#f2cc55'), R(-8, -40, 16, 5, 0, '#e0739a', 1), R(-8, -31, 16, 5, 0, '#e0739a', 1)] },
+    teeshirt: { label: 'le tee-shirt', shapes: [P(TEE, '#e9805f'), R(-20, -22, 40, 6, 0, '#fff', 1), R(-20, -11, 40, 6, 0, '#fff', 1)] },
+    pyjama: { label: 'le pyjama', shapes: [P(TEE, '#8f74c9'), C(-9, -24, 3, '#f2cc55', 1), C(8, -14, 3, '#f2cc55', 1), C(-5, -7, 2.5, '#f2cc55', 1), C(11, -28, 2.5, '#f2cc55', 1)] },
+    emballage: { label: "l'emballage du goûter", shapes: [P('M-20,-4 L-24,-16 L-14,-22 L-4,-18 L6,-26 L18,-20 L24,-8 L16,0 L-10,2 Z', '#f4f4f4'), P('M-20,-10 L-8,-14 L4,-12 L18,-16 L20,-10 L6,-6 L-8,-6 Z', '#e0739a', 1)] },
+    coussin: { label: 'le coussin', shapes: [R(-30, -32, 60, 32, 13, '#e9805f'), C(0, -16, 3.5, '#c9603f', 1)] },
+    bol: { label: 'le bol de céréales', shapes: [P('M-26,-22 L26,-22 C26,-6 14,0 0,0 C-14,0 -26,-6 -26,-22 Z', '#5aa9d6'), E(0, -22, 26, 5, '#f2d9a0'), C(-8, -22, 2.5, '#d9a24a', 1), C(6, -23, 2.5, '#d9a24a', 1), C(14, -21, 2, '#d9a24a', 1)] },
+    verre: { label: 'le verre', shapes: [P('M-12,-38 L12,-38 L9,0 L-9,0 Z', '#d8f0fb'), P('M-10.5,-18 L10.5,-18 L9,0 L-9,0 Z', '#f6b13f', 1)] },
+    assiette: { label: "l'assiette", shapes: [E(0, -7, 32, 8, '#ffffff'), E(0, -7, 20, 4.5, '#e9eef5', 1), C(-6, -8, 2, '#c98a4a', 1), C(5, -6, 1.6, '#c98a4a', 1)] },
+    lait: { label: 'la brique de lait', shapes: [P('M-14,0 L-14,-36 L-7,-48 L7,-48 L14,-36 L14,0 Z', '#ffffff'), R(-14, -30, 28, 14, 0, '#5aa9d6', 1), C(4, -43, 3, '#5aa9d6', 1)] },
+    cereales: { label: 'la boîte de céréales', shapes: [R(-18, -52, 36, 52, 3, '#f2cc55'), R(-14, -47, 28, 8, 2, '#d9604f', 1), C(0, -24, 10, '#e9805f', 1), C(-3, -26, 2.5, '#f2cc55', 1)] },
+    pomme: { label: 'la pomme', shapes: [L('M0,-32 C1,-37 3,-40 5,-42', '#6b4a2a', 3), C(0, -16, 16, '#e05a4c'), P('M3,-34 C10,-42 18,-38 18,-36 C12,-32 6,-32 3,-34 Z', '#4fa877'), E(-6, -22, 3.5, 5, '#f08b80', 1)] },
+    tasse: { label: 'la tasse', shapes: [L('M14,-24 C26,-24 26,-8 14,-8', '#e9805f', 4), R(-14, -30, 28, 30, 5, '#e9805f'), P('M0,-12 C-6,-17 -6,-22 0,-19 C6,-22 6,-17 0,-12 Z', '#fff', 1)] },
+    brosse: { label: 'la brosse à dents', shapes: [R(-30, -6, 46, 6, 3, '#5aa9d6'), R(14, -13, 16, 8, 2, '#ffffff'), L('M17,-13 L17,-6 M21,-13 L21,-6 M25,-13 L25,-6', '#9ccfe8', 1.5, 1)] },
+    dentifrice: { label: 'le dentifrice', shapes: [P('M-28,-14 L16,-12 L16,0 L-28,-2 Z', '#ffffff'), R(16, -10, 9, 8, 2, '#d9604f'), P('M-20,-10 L6,-9 L6,-4 L-20,-5 Z', '#5aa9d6', 1)] },
+    shampoing: { label: 'le shampoing', shapes: [R(-5, -54, 10, 12, 2, '#3a8a5e'), R(-12, -44, 24, 44, 8, '#4fa877'), R(-8, -30, 16, 14, 2, '#fff', 1)] },
+    serviette: { label: 'la serviette', shapes: [R(-30, -20, 60, 20, 6, '#e9805f'), R(-30, -9, 60, 4, 0, '#fff', 1)] },
+  };
+
+  /* ---------- Les quatre pièces (coordonnées dans l'image 1376 × 768) ----------
+     homes : [x, y, taille] = bas-centre de l'objet rangé
+     floor : zone de sol où les objets traînent ; blocked : meubles à éviter ; surfaces : autres endroits où ça traîne */
+  const ROOMS = [
+    { id: 'salon', name: 'Salon', img: 'decors/salon.jpg', enter: -90,
+      homes: {
+        livre: [272, 382, .58], bd: [272, 295, .5], jeu: [1132, 586, .6], telecommande: [612, 567, .72],
+        manette: [692, 606, .62], coussin: [692, 524, .72], casque: [386, 490, .5], tablette: [1232, 552, .55],
+        ours: [976, 566, .62], tasse: [1356, 550, .5], sac: [1252, 642, .7], baskets: [62, 740, .8]
+      },
+      floor: [230, 615, 1170, 755],
+      blocked: [[380, 620, 525, 745], [830, 625, 975, 700], [195, 430, 425, 705], [1035, 455, 1200, 655], [1170, 520, 1376, 768]],
+      surfaces: [{ x: 560, y: 527, s: .72, sx: 560, sy: 650 }, { x: 815, y: 567, s: .72, sx: 900, sy: 640 }] },
+    { id: 'chambre', name: 'Chambre', img: 'decors/chambre.jpg', enter: -90,
+      homes: {
+        pyjama: [705, 505, .62], ballon: [834, 470, .5], robot: [848, 600, .72], dino: [905, 600, .7], voiture: [962, 600, .68],
+        trousse: [1195, 490, .55], tablette: [1083, 488, .5], chaussette: [1215, 585, .75], teeshirt: [1262, 585, .72],
+        livre: [555, 520, .45], ours: [255, 466, .55], casquette: [994, 232, .5], bd: [1095, 366, .42]
+      },
+      floor: [180, 600, 1170, 702],
+      blocked: [[330, 580, 420, 702], [285, 630, 345, 690], [585, 470, 800, 618], [795, 585, 995, 712], [955, 430, 1095, 645], [1110, 480, 1150, 665], [1175, 555, 1300, 705]],
+      surfaces: [{ x: 640, y: 505, s: .62, sx: 560, sy: 640 }] },
+    { id: 'cuisine', name: 'Cuisine', img: 'decors/cuisine.jpg', enter: 1466,
+      homes: {
+        bol: [642, 452, .62], assiette: [690, 448, .6], verre: [738, 452, .58], lait: [278, 470, .62],
+        cereales: [372, 250, .55], pomme: [920, 497, .55], emballage: [1283, 582, .7], tasse: [572, 433, .5],
+        cuillere: null
+      },
+      floor: [240, 612, 1215, 712],
+      blocked: [[0, 0, 238, 768], [230, 0, 330, 660], [865, 480, 1045, 700], [795, 540, 905, 700], [1090, 450, 1190, 670], [1222, 565, 1345, 728]],
+      surfaces: [{ x: 1222, y: 497, s: .55, sx: 1180, sy: 690 }] },
+    { id: 'sdb', name: 'Salle de bain', img: 'decors/sdb.jpg', enter: 1466,
+      homes: {
+        brosse: [705, 438, .48], dentifrice: [665, 458, .5], shampoing: [180, 355, .55], serviette: [1112, 375, .6],
+        chaussette: [1230, 585, .75], teeshirt: [1290, 588, .72], pyjama: [1158, 455, .55], emballage: [815, 592, .5]
+      },
+      floor: [345, 668, 1190, 738],
+      blocked: [[470, 0, 790, 674], [830, 430, 962, 678], [780, 578, 848, 668], [1015, 0, 1222, 670]],
+      surfaces: [] }
+  ];
+  ROOMS.forEach(r => { Object.keys(r.homes).forEach(k => { if (!r.homes[k]) delete r.homes[k]; }); });
+
+  const TIPS = [
+    "La charge mentale, c'est tout ce qu'un adulte doit penser à faire, en plus de le faire.",
+    "Ranger tout de suite prend 3 secondes. Le faire plus tard, c'est papa qui doit y penser pour toi.",
+    "Un bol laissé sur la table, c'est petit. Dix choses qui traînent, c'est une soirée de rangement pour papa.",
+    "Chaque objet a sa maison : quand tu as fini de t'en servir, ramène-le chez lui.",
+    "Avant de quitter une pièce, un petit coup d'œil : est-ce que quelque chose traîne ?",
+    "Quand tout est rangé, papa a du temps pour jouer avec toi au lieu de ranger."
+  ];
+  const OUCH = ["Aïe, mon dos !", "Ouille…", "Aïe aïe aïe…", "Mon dos !", "Ouïe, ça tire…"];
+
+  /* ---------- État ---------- */
+  const st = { session: 0, coins: 5, mood: 50, items: [], running: false, run: 0, kid: 0, papa: 0, bonus: 0, lost: 0, timeLeft: SESSION_TIME, room: ROOMS[0] };
+  let best = 0;
+  try { best = parseInt(localStorage.getItem('aidePapaBest') || '0', 10) || 0; } catch (e) {}
+
+  const svg = $('#room'), roomImg = $('#roomImg');
+  const ghostLayer = $('#ghostLayer'), itemLayer = $('#itemLayer'), papaLayer = $('#papaLayer'), dragLayer = $('#dragLayer'), fxLayer = $('#fxLayer');
+  ROOMS.forEach(r => { const im = new Image(); im.src = r.img; });
+
+  const roomWrap = $('#roomWrap'), roomBox = $('#roomBox');
+  const RATIO = 1376 / 768;
+  function fitRoom() {
+    const w = roomWrap.clientWidth, h = roomWrap.clientHeight || w / RATIO;
+    const bw = Math.min(w, h * RATIO);
+    roomBox.style.width = bw + 'px'; roomBox.style.height = (bw / RATIO) + 'px';
+  }
+  new ResizeObserver(fitRoom).observe(roomWrap);
+  fitRoom();
+
+  function shapeMarkup(sh, ghost) {
+    if (ghost && sh.d) return '';
+    if (sh.stroke) {
+      return ghost
+        ? `<path ${sh.a} fill="none" stroke="rgba(30,20,40,.75)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>`
+        : `<path ${sh.a} fill="none" stroke="${sh.c}" stroke-width="${sh.w}" stroke-linecap="round"/>`;
+    }
+    if (ghost) return `<${sh.tag} ${sh.a} fill="rgba(30,20,40,.22)" stroke="rgba(30,20,40,.8)" stroke-width="3" stroke-dasharray="7 5"/>`;
+    if (sh.d) return `<${sh.tag} ${sh.a} fill="${sh.c}"/>`;
+    return `<${sh.tag} ${sh.a} fill="${sh.c}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  }
+  const objMarkup = (o, ghost) => o.shapes.map(sh => shapeMarkup(sh, ghost)).join('');
+
+  /* ---------- Papa ---------- */
+  papaLayer.innerHTML = `
+    <g class="papa" id="papa">
+      <ellipse cx="0" cy="0" rx="36" ry="8" fill="rgba(0,0,0,.18)"/>
+      <g class="bob" id="papaBob"><g id="papaFlip">
+        <rect x="-19" y="-82" width="16" height="80" rx="4" fill="#3a5a8c" stroke="${INK}" stroke-width="2.2"/>
+        <rect x="3" y="-82" width="16" height="80" rx="4" fill="#3a5a8c" stroke="${INK}" stroke-width="2.2"/>
+        <ellipse cx="-13" cy="-3" rx="13" ry="6" fill="#4a3226" stroke="${INK}" stroke-width="2"/>
+        <ellipse cx="15" cy="-3" rx="13" ry="6" fill="#4a3226" stroke="${INK}" stroke-width="2"/>
+        <g id="papaUpper">
+          <rect x="-42" y="-152" width="13" height="64" rx="6.5" fill="#5b8fd6" stroke="${INK}" stroke-width="2.2"/>
+          <path d="M-31,-78 L-31,-142 C-31,-154 -21,-160 -8,-160 L8,-160 C21,-160 31,-154 31,-142 L31,-78 Z" fill="#5b8fd6" stroke="${INK}" stroke-width="2.2"/>
+          <path d="M-31,-120 L31,-120 M-31,-100 L31,-100 M-10,-160 L-10,-78 M10,-160 L10,-78" stroke="#4778bd" stroke-width="3"/>
+          <path d="M-9,-160 L0,-148 L9,-160" fill="#fff" stroke="${INK}" stroke-width="2"/>
+          <rect x="29" y="-152" width="13" height="64" rx="6.5" fill="#5b8fd6" stroke="${INK}" stroke-width="2.2"/>
+          <circle cx="-35.5" cy="-86" r="7" fill="#f2c6a0" stroke="${INK}" stroke-width="2"/>
+          <circle cx="35.5" cy="-86" r="7" fill="#f2c6a0" stroke="${INK}" stroke-width="2"/>
+          <rect x="-6" y="-170" width="12" height="12" fill="#f2c6a0"/>
+          <circle cx="0" cy="-188" r="24" fill="#f2c6a0" stroke="${INK}" stroke-width="2.2"/>
+          <path d="M-17,-176 C-12,-164 12,-164 17,-176 C14,-168 -14,-168 -17,-176 Z" fill="rgba(90,61,43,.35)"/>
+          <path d="M-24,-192 C-26,-218 26,-218 24,-192 C18,-204 -6,-210 -24,-192 Z" fill="#5a3d2b"/>
+          <circle cx="24" cy="-186" r="5" fill="#f2c6a0" stroke="${INK}" stroke-width="2"/>
+          <circle cx="-8" cy="-189" r="2.8" fill="${INK}"/><circle cx="8" cy="-189" r="2.8" fill="${INK}"/>
+          <path id="papaBrows" d="M-14,-197 L-4,-196 M4,-196 L14,-197" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M-12,-183 Q-8,-180 -4,-183 M4,-183 Q8,-180 12,-183" fill="none" stroke="#b98a6a" stroke-width="1.8" stroke-linecap="round"/>
+          <path id="papaMouth" d="M-8,-174 Q0,-176 8,-174" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g></g>
+      <g class="bubble" id="bubble" opacity="0">
+        <rect id="bubbleBox" x="-80" y="-284" width="160" height="42" rx="18" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M-8,-243 L4,-226 L12,-243 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="-10" y="-246" width="24" height="6" fill="#fff"/>
+        <text id="bubbleTxt" x="0" y="-256" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="${INK}">Pfff…</text>
+      </g>
+    </g>`;
+  const papa = $('#papa'), papaBob = $('#papaBob'), papaFlip = $('#papaFlip'), papaUpper = $('#papaUpper'), bubble = $('#bubble');
+  papaUpper.style.transformOrigin = '0px -80px';
+  const papaPos = { x: -90, y: 740 };
+  const papaS = y => depthS(y) * PAPA_K;
+
+  /* ---------- L'enfant qui porte l'objet ---------- */
+  dragLayer.innerHTML = `
+    <g class="kid" id="kid" display="none" pointer-events="none">
+      <g class="kid-body" style="transform-origin: 0px 120px">
+        <ellipse cx="0" cy="140" rx="26" ry="6" fill="rgba(0,0,0,.2)"/>
+        <path d="M-20,56 L-24,4 M20,56 L24,4" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
+        <path d="M-20,56 L-24,4 M20,56 L24,4" stroke="#f2c6a0" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="-24" cy="2" r="7.5" fill="#f2c6a0" stroke="${INK}" stroke-width="2.5"/>
+        <circle cx="24" cy="2" r="7.5" fill="#f2c6a0" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="-15" y="108" width="11" height="24" fill="#f2c6a0" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="4" y="108" width="11" height="24" fill="#f2c6a0" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M-20,138 C-20,128 -2,128 -2,138 Z" fill="#e84a4a" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M2,138 C2,128 20,128 20,138 Z" fill="#e84a4a" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="-20" y="94" width="40" height="18" rx="4" fill="#3a5a8c" stroke="${INK}" stroke-width="2.5"/>
+        <rect x="-22" y="52" width="44" height="46" rx="12" fill="#3bb273" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M-21,66 L21,66 M-22,80 L22,80" stroke="#ffd23f" stroke-width="5"/>
+        <circle cx="0" cy="32" r="21" fill="#f2c6a0" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M-21,30 C-24,6 -6,4 -2,12 L2,4 L6,13 L12,6 L14,15 C22,12 24,22 21,30 C14,20 -14,20 -21,30 Z" fill="#c0612b" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="-7" cy="32" r="4" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="7" cy="32" r="4" fill="#fff" stroke="${INK}" stroke-width="1.5"/>
+        <circle cx="-6.5" cy="32.5" r="2" fill="${INK}"/><circle cx="7.5" cy="32.5" r="2" fill="${INK}"/>
+        <circle cx="-13" cy="40" r="3.5" fill="#f3a08a" opacity=".8"/><circle cx="13" cy="40" r="3.5" fill="#f3a08a" opacity=".8"/>
+        <path d="M-6,42 Q0,48 6,42" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+    </g>`;
+  const kid = $('#kid');
+
+  /* ---------- Visages selon le moral ---------- */
+  function updateFaces() {
+    const k = (st.mood - 50) / 50;
+    const browTilt = k < 0 ? -k * 5 : 0;
+    $('#hudMouth').setAttribute('d', `M-11,14 Q0,${(14 + k * 9).toFixed(1)} 11,14`);
+    $('#hudBrows').setAttribute('d', `M-15,${(-9 + browTilt).toFixed(1)} L-4,-9 M4,-9 L15,${(-9 + browTilt).toFixed(1)}`);
+    $('#hudBags').setAttribute('opacity', st.mood < 45 ? 1 : 0.25);
+    $('#papaMouth').setAttribute('d', `M-9,-174 Q0,${(-174 + k * 7).toFixed(1)} 9,-174`);
+    $('#papaBrows').setAttribute('d', `M-14,${(-197 + browTilt).toFixed(1)} L-4,-197 M4,-197 L14,${(-197 + browTilt).toFixed(1)}`);
+    const fill = $('#moodFill');
+    fill.style.height = st.mood + '%';
+    fill.style.backgroundColor = `hsl(${Math.round(st.mood * 1.2)}, 68%, 52%)`;
+    $('#loadTxt').textContent = st.mood >= 70 ? 'légère' : st.mood >= 40 ? 'moyenne' : 'très lourde';
+  }
+  function setMood(delta) { st.mood = Math.max(0, Math.min(100, st.mood + delta)); updateFaces(); }
+
+  /* ---------- Sons ---------- */
+  let actx = null, soundOn = true;
+  function initAudio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === 'suspended') actx.resume(); }
+  function tone(f, dur, type = 'sine', vol = .15, when = 0, f2) {
+    if (!soundOn || !actx) return;
+    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  function voice(pitchPts, f1Pts, f2Pts, dur, vol, when = 0) {
+    if (!soundOn || !actx) return;
+    const t = actx.currentTime + when;
+    const o = actx.createOscillator(); o.type = 'sawtooth';
+    const vib = actx.createOscillator(), vibG = actx.createGain();
+    vib.frequency.value = 6; vibG.gain.value = 6; vib.connect(vibG).connect(o.frequency);
+    const b1 = actx.createBiquadFilter(), b2 = actx.createBiquadFilter();
+    b1.type = b2.type = 'bandpass'; b1.Q.value = 6; b2.Q.value = 8;
+    const g = actx.createGain(), g2 = actx.createGain(); g2.gain.value = .6;
+    const ramp = (param, pts) => { param.setValueAtTime(pts[0], t); pts.slice(1).forEach((v, i) => param.linearRampToValueAtTime(v, t + dur * (i + 1) / (pts.length - 1))); };
+    ramp(o.frequency, pitchPts); ramp(b1.frequency, f1Pts); ramp(b2.frequency, f2Pts);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .04);
+    g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(b1).connect(g); o.connect(b2).connect(g2).connect(g); g.connect(actx.destination);
+    o.start(t); vib.start(t); o.stop(t + dur + .05); vib.stop(t + dur + .05);
+  }
+  const sfx = {
+    coin: () => { tone(988, .09, 'square', .07); tone(1319, .25, 'square', .07, .08); },
+    lose: () => { tone(420, .35, 'triangle', .12, 0, 190); },
+    wrong: () => { tone(200, .12, 'square', .08); tone(160, .2, 'square', .08, .12); },
+    back: () => tone(500, .18, 'sine', .08, 0, 300),
+    grab: () => tone(600, .08, 'triangle', .1, 0, 900),
+    tick: () => tone(1500, .05, 'square', .04),
+    go: () => { tone(523, .12, 'triangle', .14); tone(659, .12, 'triangle', .14, .12); tone(784, .3, 'triangle', .14, .24); },
+    count: () => tone(660, .12, 'triangle', .12),
+    whistle: () => { tone(880, .12, 'sine', .08); tone(1175, .25, 'sine', .08, .12); },
+    ouch: () => {
+      const p = 0.9 + Math.random() * 0.25;
+      voice([260 * p, 330 * p, 250 * p], [800, 760, 330], [1250, 1500, 2300], .42, .5);
+      voice([200 * p, 170 * p, 140 * p], [520, 480, 450], [900, 850, 800], .5, .35, .45);
+    },
+    sigh: () => voice([180, 150, 120], [600, 500, 450], [1000, 900, 850], .7, .25)
+  };
+  $('#soundBtn').addEventListener('click', e => {
+    soundOn = !soundOn; initAudio();
+    e.currentTarget.textContent = 'Son : ' + (soundOn ? 'oui' : 'non');
+    e.currentTarget.setAttribute('aria-pressed', soundOn);
+  });
+
+  /* ---------- Tirelire ---------- */
+  const pigWrap = $('#pigWrap'), coinsNum = $('#coinsNum');
+  function refreshCoins(kind) {
+    coinsNum.textContent = st.coins;
+    coinsNum.classList.remove('up', 'down'); void coinsNum.offsetWidth;
+    if (kind) coinsNum.classList.add(kind);
+  }
+  function bounce(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function coinIn() {
+    const c = document.createElement('div'); c.className = 'coin'; c.textContent = '1';
+    pigWrap.appendChild(c);
+    const slotY = pigWrap.clientHeight * 0.18;
+    st.coins++;
+    c.animate([
+      { transform: 'translateY(-70px)', opacity: 0 },
+      { transform: 'translateY(-46px) rotateY(180deg)', opacity: 1, offset: .25 },
+      { transform: `translateY(${slotY - 13}px) rotateY(540deg) scaleX(.4)`, opacity: 1, offset: .9 },
+      { transform: `translateY(${slotY}px) scaleX(.2)`, opacity: 0 }
+    ], { duration: 520 * SPEED, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = () => {
+      c.remove(); refreshCoins('up'); bounce(pigWrap, 'bump');
+    };
+  }
+  function coinOut() {
+    if (st.coins <= 0) { floatDelta('vide !', '#e5533d'); bounce(pigWrap, 'shake'); return false; }
+    st.coins--; refreshCoins('down'); bounce(pigWrap, 'shake');
+    const c = document.createElement('div'); c.className = 'coin'; c.textContent = '1';
+    c.style.top = (pigWrap.clientHeight * 0.5) + 'px';
+    pigWrap.appendChild(c);
+    c.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: 'translate(40px,-40px) rotate(200deg)', opacity: 1, offset: .4 },
+      { transform: 'translate(90px,40px) rotate(420deg)', opacity: 0 }
+    ], { duration: 700 * SPEED, easing: 'ease-out' }).onfinish = () => c.remove();
+    floatDelta('−1', '#e5533d');
+    return true;
+  }
+  function floatDelta(txt, color) {
+    const d = document.createElement('div'); d.className = 'delta'; d.textContent = txt; d.style.color = color;
+    d.style.left = '62%'; d.style.top = '10px';
+    pigWrap.appendChild(d);
+    d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-30px)', opacity: 0 }], { duration: 800 * SPEED }).onfinish = () => d.remove();
+  }
+
+  function roomText(x, y, txt, color, size = 32) {
+    const t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-family', 'Baloo 2, sans-serif');
+    t.setAttribute('font-weight', '800'); t.setAttribute('font-size', size); t.setAttribute('fill', color);
+    t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '6'); t.setAttribute('paint-order', 'stroke');
+    t.textContent = txt; fxLayer.appendChild(t);
+    t.animate([{ transform: `translate(${x}px, ${y}px)`, opacity: 1 }, { transform: `translate(${x}px, ${y - 60}px)`, opacity: 0 }],
+      { duration: 1000 * SPEED, easing: 'ease-out' }).onfinish = () => t.remove();
+  }
+
+  function flyTo(it, x, y, r, s, dur, arc = 90) {
+    const from = tf(it.x, it.y, it.r, it.s), to = tf(x, y, r, s);
+    const mx = (it.x + x) / 2, my = Math.min(it.y, y) - arc;
+    return new Promise(res => {
+      it.el.animate([
+        { transform: from },
+        { transform: tf(mx, my, (it.r + r) / 2 + (arc > 60 ? 180 : 0), Math.max(it.s, s) * 1.1), offset: .55 },
+        { transform: to }
+      ], { duration: dur * SPEED, easing: 'cubic-bezier(.45,.05,.4,1)' }).onfinish = () => {
+        it.el.style.transform = to; it.x = x; it.y = y; it.r = r; it.s = s; res();
+      };
+      it.el.style.transform = to;
+    });
+  }
+  async function placeHome(it, dur) {
+    it.placed = true;
+    it.el.classList.add('placed'); it.el.classList.remove('held');
+    it.el.removeAttribute('tabindex');
+    itemLayer.appendChild(it.el);
+    it.ghost.classList.remove('hot');
+    await flyTo(it, it.home[0], it.home[1], 0, it.home[2], dur);
+    it.ghost.classList.add('filled');
+  }
+
+  /* ---------- Préparation d'une session ---------- */
+  const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  function messSpots(room, n) {
+    const spots = [];
+    const [fx1, fy1, fx2, fy2] = room.floor;
+    const near = (x, y, s) => spots.some(p => Math.abs(p.x - x) < 70 * Math.max(s, p.s) && Math.abs(p.y - y) < 48 * Math.max(s, p.s));
+    const blocked = (x, y, s) => room.blocked.some(([x1, y1, x2, y2]) => x + 32 * s > x1 && x - 32 * s < x2 && y > y1 && y - 30 * s < y2);
+    shuffle(room.surfaces).forEach(sf => { if (spots.length < Math.floor(n / 4) && Math.random() < .8) spots.push({ ...sf, rot: 10, surface: true }); });
+    let tries = 0, gap = 1;
+    while (spots.length < n && tries++ < 6000) {
+      if (tries === 3000) gap = .7;
+      const x = fx1 + Math.random() * (fx2 - fx1), y = fy1 + Math.random() * (fy2 - fy1), s = depthS(y);
+      if (blocked(x, y, s) || near(x, y, s * gap)) continue;
+      spots.push({ x, y, s, rot: 28 });
+    }
+    return shuffle(spots);
+  }
+
+  function setupSession() {
+    st.session++;
+    st.kid = st.papa = st.bonus = st.lost = 0;
+    st.room = ROOMS[(st.session - 1) % ROOMS.length];
+    roomImg.setAttribute('href', st.room.img);
+    $('#roomName').textContent = st.room.name;
+    const ids = Object.keys(st.room.homes);
+    const n = objCount(st.session);
+    const spots = messSpots(st.room, n);
+    const chosen = shuffle(ids).slice(0, spots.length);
+    ghostLayer.innerHTML = ''; itemLayer.innerHTML = ''; fxLayer.innerHTML = '';
+    st.items = chosen.map((id, i) => {
+      const o = OBJ[id], home = st.room.homes[id], sp = spots[i];
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'ghost');
+      g.style.transform = tf(home[0], home[1], 0, home[2]);
+      g.innerHTML = objMarkup(o, true);
+      ghostLayer.appendChild(g);
+      const el = document.createElementNS(SVGNS, 'g');
+      el.setAttribute('class', 'item'); el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'Ranger ' + o.label);
+      const r = (Math.random() * 2 - 1) * sp.rot;
+      el.style.transform = tf(sp.x, sp.y, r, sp.s);
+      el.innerHTML = `<title>${o.label}</title>` + objMarkup(o, false);
+      const it = { id, o, el, ghost: g, home, x: sp.x, y: sp.y, r, s: sp.s, spot: sp, placed: false };
+      el.addEventListener('pointerdown', e => startDrag(it, e));
+      el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && st.running && !it.placed) { e.preventDefault(); validate(it); } });
+      return it;
+    });
+    st.items.slice().sort((a, b) => a.y - b.y).forEach(it => itemLayer.appendChild(it.el));
+    $('#sessionNum').textContent = st.session;
+    updateTidy();
+    st.timeLeft = SESSION_TIME; drawTimer();
+    papa.classList.remove('show'); bubble.setAttribute('opacity', 0);
+    papaPos.x = st.room.enter; papaPos.y = 730;
+    papa.style.transition = 'none';
+    papa.style.transform = tf(papaPos.x, papaPos.y, 0, papaS(papaPos.y));
+    updateFaces();
+  }
+  function updateTidy() { $('#tidyNum').textContent = `${st.items.filter(i => i.placed).length} / ${st.items.length}`; }
+  function drawTimer() {
+    const t = Math.max(0, st.timeLeft);
+    $('#timeNum').textContent = Math.ceil(t);
+    $('#timeBar').style.transform = `scaleX(${t / SESSION_TIME})`;
+    $('#timer').classList.toggle('hurry', st.running && t <= 5);
+  }
+
+  /* ---------- Glisser-déposer ---------- */
+  let drag = null;
+  const tol = it => 34 + 34 * it.home[2];
+  const distHome = (it, o) => Math.hypot(it.x - o.home[0], it.y - o.home[1]);
+  function toSvg(e) {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function startDrag(it, e) {
+    if (!st.running || it.placed || drag) return;
+    e.preventDefault();
+    initAudio();
+    drag = { it };
+    it.el.getAnimations().forEach(a => a.finish());
+    it.el.classList.add('held');
+    dragLayer.insertBefore(it.el, kid);
+    kid.setAttribute('display', 'inline');
+    svg.classList.add('dragging');
+    sfx.grab();
+    moveDrag(e);
+  }
+  function moveDrag(e) {
+    if (!drag) return;
+    const p = toSvg(e), it = drag.it;
+    it.x = p.x; it.y = p.y + 4; it.r = 0; it.s = it.home[2] * 1.08;
+    it.el.style.transform = tf(it.x, it.y, 0, it.s);
+    kid.style.transform = `translate(${p.x}px, ${p.y}px) scale(${KID_S})`;
+    it.ghost.classList.toggle('hot', distHome(it, it) < tol(it));
+  }
+  function endDrag(e, cancelled) {
+    if (!drag) return;
+    const it = drag.it; drag = null;
+    kid.setAttribute('display', 'none');
+    svg.classList.remove('dragging');
+    it.el.classList.remove('held');
+    it.ghost.classList.remove('hot');
+    if (!cancelled && st.running && distHome(it, it) < tol(it)) { validate(it); return; }
+    const wrong = !cancelled && st.items.find(o => o !== it && !o.placed && distHome(it, o) < tol(o));
+    if (wrong) { roomText(it.x, it.y - 50, "Pas sa place !", '#e5533d', 28); sfx.wrong(); } else sfx.back();
+    itemLayer.appendChild(it.el);
+    flyTo(it, it.spot.x, it.spot.y, 0, it.spot.s, 420, 40);
+  }
+  window.addEventListener('pointermove', moveDrag);
+  window.addEventListener('pointerup', e => endDrag(e, false));
+  window.addEventListener('pointercancel', e => endDrag(e, true));
+
+  function validate(it) {
+    st.kid++;
+    roomText(it.home[0], it.home[1] - 50, '+1', '#2c8a59');
+    placeHome(it, 260);
+    sfx.coin(); coinIn(); setMood(5);
+    updateTidy();
+  }
+
+  /* ---------- Déroulement ---------- */
+  async function countdown(run) {
+    const cd = $('#countdown'); cd.hidden = false;
+    for (const t of ['3', '2', '1', 'Range !']) {
+      if (run !== st.run) { cd.hidden = true; return false; }
+      cd.innerHTML = `<span>${t}</span>`;
+      t.length > 1 ? sfx.go() : sfx.count();
+      await sleep(t.length > 1 ? 650 : 750);
+    }
+    cd.hidden = true;
+    return run === st.run;
+  }
+
+  async function play() {
+    const run = ++st.run;
+    $('#banner').hidden = true;
+    setupSession();
+    if (!(await countdown(run))) return;
+    st.running = true;
+    const t0 = performance.now();
+    let lastTick = SESSION_TIME;
+    await new Promise(res => {
+      const loop = now => {
+        if (run !== st.run) return res();
+        st.timeLeft = SESSION_TIME - (now - t0) / 1000;
+        const sec = Math.ceil(st.timeLeft);
+        if (sec <= 5 && sec < lastTick && sec > 0) sfx.tick();
+        lastTick = sec;
+        drawTimer();
+        if (st.timeLeft <= 0 || st.items.every(i => i.placed)) return res();
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    if (run !== st.run) return;
+    endDrag(null, true);
+    st.running = false;
+    drawTimer();
+    await papaPhase(run);
+  }
+
+  function say(txt) {
+    $('#bubbleTxt').textContent = txt;
+    const w = Math.max(90, txt.length * 11.5 + 30);
+    const box = $('#bubbleBox'); box.setAttribute('x', -w / 2); box.setAttribute('width', w);
+    bubble.setAttribute('opacity', 1);
+  }
+  function walkTo(x, y) {
+    const dx = x - papaPos.x, dy = y - papaPos.y;
+    const dur = Math.max(300, Math.min(1100, Math.hypot(dx, dy) * 1.6)) * SPEED;
+    if (Math.abs(dx) > 4) papaFlip.setAttribute('transform', dx < 0 ? 'scale(-1,1)' : '');
+    papaBob.classList.add('walking');
+    papa.style.transition = `transform ${dur}ms linear, opacity .4s`;
+    papa.style.transform = tf(x, y, 0, papaS(y));
+    papaPos.x = x; papaPos.y = y;
+    return new Promise(r => setTimeout(() => { papaBob.classList.remove('walking'); r(); }, dur));
+  }
+  function bend() {
+    return new Promise(r => {
+      papaUpper.animate([
+        { transform: 'rotate(0deg)' }, { transform: 'rotate(32deg)', offset: .4 },
+        { transform: 'rotate(32deg)', offset: .65 }, { transform: 'rotate(0deg)' }
+      ], { duration: 900 * SPEED, easing: 'ease-in-out' }).onfinish = r;
+    });
+  }
+
+  async function papaPhase(run) {
+    const banner = $('#banner');
+    const left = st.items.filter(i => !i.placed);
+    const [fx1, fy1, fx2, fy2] = st.room.floor;
+    if (left.length === 0) {
+      st.bonus = Math.max(1, Math.floor(st.timeLeft / 4));
+      banner.textContent = `Tout est rangé ! Bonus de rapidité : +${st.bonus}`;
+      banner.hidden = false;
+      for (let i = 0; i < st.bonus; i++) { sfx.coin(); coinIn(); await sleep(260); }
+      setMood(10);
+    } else {
+      banner.textContent = 'Temps écoulé ! Papa arrive…';
+      banner.hidden = false;
+      sfx.whistle();
+    }
+    await sleep(600);
+    if (run !== st.run) return;
+    papa.style.transition = 'opacity .4s';
+    papa.classList.add('show');
+
+    if (left.length === 0) {
+      say('Waouh ! Merci !');
+      await walkTo(st.room.enter < 0 ? 330 : 1050, fy2 - 10);
+      await sleep(1300);
+    } else {
+      const todo = left.slice();
+      while (todo.length) {
+        if (run !== st.run) return;
+        todo.sort((a, b) => Math.hypot(a.x - papaPos.x, a.y - papaPos.y) - Math.hypot(b.x - papaPos.x, b.y - papaPos.y));
+        const it = todo.shift();
+        let tx, ty;
+        if (it.spot.surface) { tx = it.spot.sx; ty = it.spot.sy; }
+        else {
+          ty = Math.min(Math.max(it.y + 12, fy1), fy2 + 15);
+          tx = it.x + (it.x > papaPos.x ? -1 : 1) * 68 * depthS(ty);
+        }
+        tx = Math.max(40, Math.min(1336, tx));
+        bubble.setAttribute('opacity', 0);
+        await walkTo(tx, ty);
+        if (run !== st.run) return;
+        papaFlip.setAttribute('transform', it.x < tx ? 'scale(-1,1)' : '');
+        const bendDone = bend();
+        await sleep(330);
+        say(OUCH[(Math.random() * OUCH.length) | 0]);
+        sfx.ouch();
+        st.papa++;
+        roomText(it.x, it.y - 50, '−1', '#e5533d');
+        if (coinOut()) st.lost++;
+        setMood(-8);
+        await sleep(200);
+        placeHome(it, 480);
+        await bendDone;
+        sfx.lose();
+        await sleep(120);
+      }
+      say(st.papa >= 4 ? 'Ouf… je suis épuisé.' : 'Voilà, enfin rangé.');
+      sfx.sigh();
+      await sleep(1500);
+    }
+    if (run !== st.run) return;
+    banner.hidden = true;
+    showSummary();
+  }
+
+  function objCount(session) {
+    const room = ROOMS[(session - 1) % ROOMS.length];
+    return Math.min(6 + Math.floor((session - 1) / ROOMS.length) * 2, Object.keys(room.homes).length);
+  }
+
+  function showSummary() {
+    const total = st.items.length;
+    $('#endTitle').textContent = st.papa === 0 ? 'Bravo, pièce impeccable !'
+      : st.kid >= st.papa ? 'Bien joué, presque tout !' : 'Papa a eu beaucoup de travail…';
+    const pl = n => (n > 1 ? 's' : '');
+    let rows = `<div class="plus"><span>Tu as rangé ${st.kid} objet${pl(st.kid)} sur ${total}</span><b>+${st.kid} pièce${pl(st.kid)}</b></div>`;
+    if (st.bonus) rows += `<div class="plus"><span>Bonus de rapidité</span><b>+${st.bonus}</b></div>`;
+    if (st.papa) rows += `<div class="minus"><span>Papa a dû se baisser ${st.papa} fois</span><b>−${st.lost} pièce${pl(st.lost)}</b></div>`;
+    rows += `<div><span>Dans ta tirelire</span><b>${st.coins} pièce${pl(st.coins)}</b></div>`;
+    rows += `<div><span>Charge mentale de papa</span><b>${$('#loadTxt').textContent}</b></div>`;
+    $('#tally').innerHTML = rows;
+    $('#tipTxt').textContent = TIPS[(st.session - 1) % TIPS.length];
+    const nextRoom = ROOMS[st.session % ROOMS.length];
+    $('#nextBtn').textContent = `Session suivante : ${nextRoom.name.toLowerCase()} (${objCount(st.session + 1)} objets)`;
+    if (st.coins > best) { best = st.coins; try { localStorage.setItem('aidePapaBest', String(best)); } catch (e) {} }
+    $('#endOv').hidden = false;
+    $('#nextBtn').focus();
+  }
+
+  function resetRun() { st.session = 0; st.coins = 5; st.mood = 50; refreshCoins(); updateFaces(); }
+  function restart() {
+    initAudio();
+    st.run++; st.running = false;
+    endDrag(null, true);
+    $('#endOv').hidden = true; $('#introOv').hidden = true;
+    resetRun(); play();
+  }
+
+  $('#startBtn').addEventListener('click', () => { initAudio(); $('#introOv').hidden = true; resetRun(); play(); });
+  $('#nextBtn').addEventListener('click', () => { initAudio(); $('#endOv').hidden = true; play(); });
+  $('#restartBtn').addEventListener('click', restart);
+  $('#sideRestart').addEventListener('click', restart);
+
+  if (best > 0) $('#bestTxt').textContent += ` Ton record : ${best} pièces.`;
+
+  /* Aide au réglage (console) : __showPlaces(0 à 3) affiche toutes les places et zones d'une pièce */
+  window.__showPlaces = i => {
+    const room = ROOMS[i]; roomImg.setAttribute('href', room.img); ghostLayer.innerHTML = ''; itemLayer.innerHTML = '';
+    Object.entries(room.homes).forEach(([id, h]) => {
+      const g = document.createElementNS(SVGNS, 'g'); g.style.transform = tf(h[0], h[1], 0, h[2]);
+      g.innerHTML = objMarkup(OBJ[id], false); itemLayer.appendChild(g);
+    });
+    const [x1, y1, x2, y2] = room.floor;
+    itemLayer.insertAdjacentHTML('beforeend', `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="blue" stroke-width="3"/>` +
+      room.blocked.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" fill="rgba(255,0,0,.15)" stroke="red"/>`).join(''));
+  };
+
+  /* Pièce en désordre visible derrière l'écran titre */
+  setupSession(); st.session = 0; $('#sessionNum').textContent = 1;
+  refreshCoins(); updateFaces();
+})();
+</script>
